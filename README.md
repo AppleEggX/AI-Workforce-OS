@@ -22,7 +22,7 @@ AI Workforce OS aims to provide a unified control plane for goal-driven digital 
 | Runtime integration candidate | OpenHands SDK and agent server | Isolated execution, workspace lifecycle and artifacts |
 | Integration boundary | Project-owned adapter, introduced with the first justified integration | Dispatch, run correlation, reconciliation, cancellation and evidence |
 
-Paperclip is the v0.1 baseline. Archon and OpenHands each have an independent comparison against direct Paperclip execution. Each integration needs a measured benefit and must pass its acceptance criteria before adoption.
+Paperclip and independent deterministic tests are the v0.1 baseline. The local trials exercised task delivery, cancellation and approval. Archon and OpenHands remain integration candidates after the recorded experiments. [Evaluation and decisions](docs/research.md#v01-evaluation-and-decisions)
 
 ## Initial objective
 
@@ -55,7 +55,7 @@ Run a small AI software team that takes one human-approved goal, delegates bound
 | [#3 Paperclip → Archon](https://github.com/AppleEggX/AI-Workforce-OS/issues/3) | Decision on whether a measured SOP gap warrants an integration | #2 |
 | [#4 Paperclip → OpenHands](https://github.com/AppleEggX/AI-Workforce-OS/issues/4) | Decision on whether runtime isolation and lifecycle warrant an integration | #2 |
 
-The roadmap defines the gates and the issues hold execution evidence. The project uses the v0.1 design to run these experiments and records each adoption decision after its gate.
+The roadmap defines the experiment gates and the issues hold the execution evidence and adoption decisions.
 
 ## License
 

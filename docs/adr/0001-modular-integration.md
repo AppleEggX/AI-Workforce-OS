@@ -8,7 +8,7 @@ Paperclip, Archon and OpenHands address overlapping but potentially complementar
 
 ## Decision
 
-Start with Paperclip and its native Codex adapter. Paperclip owns goal, issue and approval records. The assigned runtime owns its execution state. Keep separate upstream releases and add a project-owned adapter only with an integration that warrants persistent correlation, reconciliation or artifact collection. Compare Archon and OpenHands independently against the same Paperclip baseline before adopting either. Defer the combined path until a task needs both.
+Start with Paperclip. Paperclip owns goal, issue and approval records, and the assigned runtime owns execution state. Use the native Codex path for a tool-enabled trial. The first local experiment used the process adapter for a bounded Ollama model. Require a digest-linked deterministic test before owner acceptance. Keep separate upstream releases and introduce an integration adapter when a measured need warrants persistent correlation, reconciliation or artifact collection.
 
 ## Alternatives
 - Paperclip alone with native agents: simplest baseline, may be sufficient.
@@ -18,6 +18,12 @@ Start with Paperclip and its native Codex adapter. Paperclip owns goal, issue an
 ## Consequences
 
 The baseline has one control-plane service and can use the upstream task lifecycle. Optional integrations introduce separate state and queues, so they must preserve correlation, distinguish timeout from termination, and return verifiable evidence. The project absorbs interface drift by pinning releases and running the same failure cases before upgrades. The [architecture](../architecture.md) defines the ownership and lifecycle contract.
+
+## v0.1 adoption decisions
+
+- Defer Archon integration for the current fixture. Archon produced review evidence, rejected the failing patch and stopped downstream work. Paperclip plus the independent verifier already catches the same defect. The observed duplicate launch also requires a durable admission record. Revisit when a repeated multi-step workflow needs orchestration and the adapter can reconcile replays. [Issue #3](https://github.com/AppleEggX/AI-Workforce-OS/issues/3)
+- Defer OpenHands integration. The tested agent server authenticated requests and isolated two containers, while an authenticated request could read a synthetic file inside the same container and outside its task checkout. The checkout boundary gate failed. Revisit with verified filesystem restrictions and artifact filtering before enabling model-backed comparison. [Issue #4](https://github.com/AppleEggX/AI-Workforce-OS/issues/4)
+- Keep independent validation before the owner decision. The model reviewer can miss a failing case or reject a passing patch. Record the evidence and rationale for any override in the approval. [Issue #2](https://github.com/AppleEggX/AI-Workforce-OS/issues/2)
 
 ## Revisit triggers
 

@@ -1,6 +1,6 @@
 # v0.1 roadmap and experiment protocol
 
-Run the gates in order. A gate is evaluated from recorded executions and artifacts. Use the linked issues for results and adoption decisions.
+Evaluate the gates from recorded executions and artifacts. Use the linked issues for results and adoption decisions. The v0.1 experiments use synthetic data and extend the baseline only when a gate supports it.
 
 | Gate | Required output | Dependency |
 |---|---|---|
@@ -27,7 +27,7 @@ Use one direct-agent control run and two team runs from identical clean copies o
 
 ### Evidence and pass criteria
 
-- Both team trials produce a reviewed, independently reproducible patch. Each has visible goal, task assignment, test result and a recorded human decision. Record the direct run under the same criteria.
+- Both team trials produce a reviewed, independently reproducible patch. Each has visible goal, task assignment and test results. In the synthetic experiment, exercise an agent denial and a recorded decision by the fixture operator, with any override justified by the evidence. Real deliverable acceptance remains with the human owner. Record the direct run under the same criteria.
 - Retain a redacted run record per attempt with goal, task, agent and run IDs, base revision, patch and test hashes, status, timestamps, retries, approvals, stop/cleanup, interventions, usage source, amount or `unknown`, and one evidence pointer per claim.
 - Report accepted/attempted outputs, wall time from admission to owner decision, interventions per attempt, cost per accepted output and audit completeness. If measured cost is unknown, report the gap, keep the admission ceiling independently enforced and leave the comparison's cost field unknown.
 - Publish failures and limitations with the result. Record a short decision on whether Phase 1 exposed a concrete SOP gap or runtime gap for either spike.

@@ -1,11 +1,11 @@
 # v0.1 architecture and integration contracts
 
-The system coordinates a bounded software task from a human-approved objective to a reviewed artifact. Paperclip and its native agent adapter support the baseline. Archon and OpenHands have separate adoption gates in the [roadmap](roadmap.md).
+The system coordinates a bounded software task from a human-approved objective to a reviewed artifact. Paperclip provides the control plane. The local comparison used its `process` adapter and a constrained local model. Classic Codex remains the native path for a tool-enabled trial. Archon and OpenHands have separate adoption gates in the [roadmap](roadmap.md).
 
 ```mermaid
 flowchart LR
     H[Human owner] --> P[Paperclip goals, tasks, decisions]
-    P --> N[Native Codex adapter]
+    P --> N[Agent adapter]
     N --> W[Disposable checkout]
     W --> E[Patch, tests, run evidence]
     E --> P
@@ -31,7 +31,7 @@ The human configures tools, credentials and budgets. The manager can delegate wi
 
 ## Task and execution lifecycle
 
-The business sequence is `approved goal → assigned task → execution → review → owner decision`. Execution success means the specified artifacts and test results are available. The human accepts or rejects their business outcome. A rejected patch can lead to a new attempt. Preserve the original artifact and review.
+The business sequence is `approved goal → assigned task → execution → independent test → review → owner decision`. Execution success means the specified artifacts and test results are available. The human accepts or rejects their business outcome. A rejected patch can lead to a new attempt. Preserve the original artifact, test result and review. A model review verdict cannot satisfy the deterministic test gate. If the test and the reviewer disagree, record both and require an explicit operator disposition for the artifact digest.
 
 For an optional external adapter, use these project-owned states. Map the pinned upstream states for each provider at integration time.
 
