@@ -1,32 +1,59 @@
-# Upstream research and integration hypotheses
+# Pinned upstream research and deployment validation
 
-All capability claims below are candidates for verification against pinned releases and actual tests. No three-way integration has been demonstrated.
+Source and release metadata checked on 2026-11-29. Each experiment records its resolved version, environment and result in the corresponding issue.
 
-| Project | Upstream | Research focus |
+| Component | Selected release and source revision | License and role |
 |---|---|---|
-| Paperclip | https://github.com/paperclipai/paperclip | Organization, goal/task management, agent adapters, heartbeat, budget controls, approval, security |
-| Archon | https://github.com/coleam00/Archon | Workflow definition, CLI/API, supported agents, script/plugin hooks, workflow lifecycle |
-| OpenHands | https://github.com/OpenHands/OpenHands | Agent runtime, workspaces, isolation, API, artifact handling |
-| OpenHands SDK | https://github.com/OpenHands/software-agent-sdk | Programmatic agent execution, remote server, auth and event handling |
-| LoopForge | https://github.com/Tencent/LoopForge | Comparative workflow and agentic SDLC design |
+| Paperclip | [v2026.1117.0](https://github.com/paperclipai/paperclip/releases/tag/v2026.1117.0), `c0f132898d2a2677312d8c72096187b27a3d9a38`; npm `paperclipai@2026.1117.0` | [MIT root license](https://github.com/paperclipai/paperclip/blob/v2026.1117.0/LICENSE). v0.1 control plane. |
+| Archon | [v0.17.1](https://github.com/coleam00/Archon/releases/tag/v0.17.1), `4bc397da7dd503be5de8822a6d868f394cacc205` | [MIT root license](https://github.com/coleam00/Archon/blob/v0.17.1/LICENSE). SOP comparison candidate. |
+| OpenHands SDK and agent server | [v1.64.1](https://github.com/OpenHands/software-agent-sdk/releases/tag/v1.64.1), `5f1430ebbec30747efe0d0e5e041fb7be36d782e` | [MIT root license](https://github.com/OpenHands/software-agent-sdk/blob/v1.64.1/LICENSE). SDK/runtime comparison candidate. |
+| LoopForge | [v0.4.3](https://github.com/Tencent/LoopForge/releases/tag/v0.4.3) | Product benchmark for agentic software delivery. Outside the v0.1 runtime. |
 
-## Integration hypotheses
-1. Paperclip -> supported coding agent: first validate native adapter behavior.
-2. Paperclip -> Archon: candidate custom process/HTTP adapter invoking documented CLI/API; verify payload, status, cancellation and artifacts.
-3. Paperclip -> OpenHands: candidate adapter wrapping supported SDK/server API; verify lifecycle and credentials.
-4. Archon -> OpenHands: conditional script/plugin integration; verify compatibility and whether needed at all.
+The licenses above cover the upstream repositories as indicated. Record notices and verify the license of each redistributed dependency, image, plugin or hosted feature separately before distribution. The project license remains open.
 
-## Research record template
-- Project and version/commit:
-- Documentation URL and date checked:
-- License/SPDX and obligations:
-- Deployment prerequisites:
-- Supported interfaces/authentication:
-- Task lifecycle and failure semantics:
-- Sandbox/network/secrets boundaries:
-- Cost measurement vs enforcement:
-- Test procedure, evidence, result:
-- Gaps and decision:
+## Paperclip installation and early checks
 
-## Licensing
-Private experimentation does not remove upstream license obligations. Record licenses for actual pinned versions, including dependencies and enterprise-only features. No copying or redistribution of upstream code until review. Keep the project's own licensing decision open.
+Use a disposable Linux environment with Node.js `>=24.11.0`, `npm` and a free loopback port `3100`. The packaged CLI has its own dependencies. A source development checkout also needs the upstream `pnpm` requirement and the native runner prerequisites when enabled. Choose the packaged release for the application smoke test. Run as an unprivileged user. The configuration and embedded PostgreSQL database stay in the trial directory.
+
+In a clean shell with no provider credentials, install and start the pinned release in the foreground:
+
+```bash
+trial_dir="$(mktemp -d)"
+npm install --no-audit --no-fund --prefix "$trial_dir/cli" paperclipai@2026.1117.0
+pc="$trial_dir/cli/node_modules/.bin/paperclipai"
+"$pc" --version
+"$pc" onboard --yes --bind loopback --no-install-service --data-dir "$trial_dir/state"
+```
+
+In a second shell in the same network namespace, run `curl --fail --show-error http://127.0.0.1:3100/api/health`. Record the HTTP status, health status, version and deployment mode. Check that the listener is limited to loopback and no host ports are published if using Docker. Stop the foreground process with `Ctrl-C` and verify the health port closes. For a rerun with existing state, use `"$pc" run --data-dir "$trial_dir/state"` in the original shell. Keep the test separate from existing installs and their credentials. For a complete restart check, query the service after restart and compare the locally saved state. [Pinned CLI commands](https://github.com/paperclipai/paperclip/blob/v2026.1117.0/cli/src/index.ts) · [Upstream installation reference](https://docs.paperclip.ing/reference/cli/installation/)
+
+### Observed smoke result · 2026-11-29
+
+- Environment: Linux x86-64 container under Docker Desktop with WSL2, Docker Engine `29.9.3`, Node.js `24.22.3`, npm `11.19.1`, unprivileged `node` user, no host port published. Image: `node@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530`.
+- The npm CLI reported `2026.1117.0`. Registry integrity for the top-level package is `sha512-6ub0E6eZPIu75Sa8LT9nvCoHnYX1ntMu5RfvZY/wHwz0YUUT3uOxMzO/l/HIylGwvj8agh34YrMB0qg3RPhRaw==`. A fresh install resolves transitive dependencies. Keep the install lock in the trial environment if replay requires identical dependencies.
+- Fresh onboarding returned HTTP `200` from `/api/health` and reported `status: ok`, `version: 2026.1117.0`, `deploymentMode: local_trusted`. A request to the container's non-loopback address was rejected. `SIGTERM` returned exit code `0` from the foreground supervisor and the loopback port closed.
+- npm logged a transitive `uuid` deprecation and warnings about package install-script allowlisting. Those warnings did not prevent the application smoke test. Restart with saved state, an authenticated deployment, model-backed task execution and budget/approval enforcement require their own checks.
+
+## Paperclip behavior and checks before provider use
+
+| Area | Source-backed finding | Check in the trial |
+|---|---|---|
+| Application and storage | The packaged CLI can onboard an isolated state directory with embedded PostgreSQL and run on loopback. `/api/health` reports health and deployment details in local trusted mode. | Verify ready status, expected version, binding, clean stop and restart in the selected environment. [Onboarding](https://github.com/paperclipai/paperclip/blob/v2026.1117.0/cli/src/commands/onboard.ts) · [Health route](https://github.com/paperclipai/paperclip/blob/v2026.1117.0/server/src/routes/health.ts) |
+| Agent adapter | `codex_local` runs Codex on its host and has separate managed agent state. On supported environments the default for a new Codex agent may be `paperclip_runner`; `--runner legacy` selects the classic path explicitly. | Start with classic Codex for this comparison. Record Codex CLI version, sandbox mode, allowed tools, effective working directory and assigned session. Test the environment before starting a paid task. [Codex adapter for this release](https://github.com/paperclipai/paperclip-docs/blob/main/docs/reference/adapters/codex.md) |
+| Heartbeats and cancellation | The release exposes `POST /api/agents/:id/wakeup`, `GET /api/heartbeat-runs/:runId` and `POST /api/heartbeat-runs/:runId/cancel`. A wake policy determines which events can admit work; timer state is independent of assignment and manual wake controls. | Keep timer wakes off, verify one approved assignment wake, and record stop request, observed termination and cleanup separately. [Pinned agent routes](https://github.com/paperclipai/paperclip/blob/v2026.1117.0/server/src/routes/agents.ts) |
+| Permissions and approvals | Trusted-local is a single-operator loopback setting. Shared operation requires authenticated mode plus explicit principal/role checks. Upstream approvals and runtime tool permissions correspond to different actions. | Use synthetic data on loopback. Confirm agents cannot accept their own work or authorize tool expansion. Keep merge and publish credentials out of the trial. [Deployment presets](https://github.com/paperclipai/paperclip/blob/v2026.1117.0/cli/src/config/server-bind.ts) · [Pinned agent routes](https://github.com/paperclipai/paperclip/blob/v2026.1117.0/server/src/routes/agents.ts) |
+| Cost and budget | Paperclip documents hard-stop policies, reservations and handling unpriced usage. Running work can spend before a stop takes effect, and subscription usage can be reported at zero dollars despite consuming quota. | Specify currency and counting source, validate rejection of new work at the configured limit, and enforce provider, time and run limits independently where applicable. Record unknown usage explicitly. [Cost concepts](https://docs.paperclip.ing/guides/day-to-day/costs/) · [Subscription accounting](https://paperclip.ing/blog/how-paperclip-uses-your-claude-or-openai-subscription/) |
+
+Version check, startup, task execution, and authorization/limits need separate evidence. The smoke procedure uses no provider credentials. Prefer a compatible local model with the same model and adapter across trial arms when it can meet the fixture. Billable operation needs an owner-selected credential and effective ceiling. A synthetic or replayed harness can test wiring without being counted as an AI-team result.
+
+## Archon interface plan
+
+Use the binary and checksum for the selected OS from the pinned release. Use a fresh `ARCHON_HOME` and a local fixture with no publishing plugins. Define a checked-in workflow with local script nodes, declared inputs, a test exit result and an artifact. The pinned CLI supports `workflow run <name> --detach --json` for a structured launch acknowledgement, `workflow get <run-id> --json` for state, `workflow wait <run-id> --json` for transitions, `workflow artifacts <run-id> --json` for evidence and `workflow cancel <run-id> --json` for cancellation. Observe terminal state after cancellation. Use a fresh attempt on operator-approved replay and verify behavior after an ambiguous launch. Keep canonical deduplication in the adapter where an upstream lookup cannot recover a request. Validate the [Phase 2 cases](roadmap.md#phase-2--archon-sop-comparison-issue-3) before adoption. [Pinned CLI reference](https://github.com/coleam00/Archon/blob/v0.17.1/packages/docs-web/src/content/docs/reference/cli.md) · [Pinned workflow syntax](https://github.com/coleam00/Archon/blob/v0.17.1/packages/docs-web/src/content/docs/reference/workflow-language.md)
+
+## OpenHands interface plan
+
+Use Python `>=3.12`, pin `openhands-sdk`, `openhands-tools` and `openhands-workspace` to `1.64.1` as needed, and resolve `ghcr.io/openhands/agent-server:1.64.1-python` to a digest before launching. Record the digest, SDK versions and agent server API version in the issue. Use a fresh remote workspace with the fixture inside it. `DockerWorkspace` can start a prebuilt agent-server image and accepts explicit mounts and forwarded variables. Keep mounts empty and forward only the scoped session key. Bind the control endpoint to a private test boundary. Validate `X-Session-API-Key` on protected endpoints and use the authenticated SDK client for conversation and file operations. Collect artifacts before teardown. `RemoteConversation.pause()` is reversible and `interrupt()` requests an interruption. Confirm final state and container removal separately. Validate the [Phase 3 cases](roadmap.md#phase-3--openhands-runtime-comparison-issue-4) before adoption. [Pinned SDK metadata](https://github.com/OpenHands/software-agent-sdk/blob/v1.64.1/openhands-sdk/pyproject.toml) · [Docker workspace](https://github.com/OpenHands/software-agent-sdk/blob/v1.64.1/openhands-workspace/openhands/workspace/docker/workspace.py) · [Remote conversation](https://github.com/OpenHands/software-agent-sdk/blob/v1.64.1/openhands-sdk/openhands/sdk/conversation/impl/remote_conversation.py) · [Agent server API](https://github.com/OpenHands/software-agent-sdk/releases/download/v1.64.1/openapi.json)
+
+## Trial record
+
+Record version and runtime identity, input/base revision, enabled permissions, command or API path, expected and observed status, evidence digest or link, timing, usage source, cleanup result and remaining gap. For an integration decision, also record the direct baseline and the reason to adopt or defer.

@@ -4,7 +4,7 @@
 >
 > 构建、编排与治理你的 AI 数字劳动力。
 
-**Status:** Concept / Discovery · Private research project · v0.1 draft
+**Status:** Private research project · v0.1 design and validation plan
 
 ## Vision
 
@@ -12,28 +12,28 @@ AI Workforce OS aims to provide a unified control plane for goal-driven digital 
 
 我们希望探索如何将 AI Agent 从一次性工具升级为可持续承担岗位职责、可管理、可治理的硅基员工。人类保留最终决策权与高风险操作的批准权。
 
-## Proposed architecture
+## v0.1 architecture
 
 | Component | Candidate | Responsibility |
 |---|---|---|
-| Workforce control plane | [Paperclip](https://github.com/paperclipai/paperclip) | Organization, goals, employees, delegation, budgets |
-| Workflow orchestration | [Archon](https://github.com/coleam00/Archon) | Repeatable SOPs, workflow execution, quality gates |
-| Agent execution | [OpenHands](https://github.com/OpenHands/OpenHands), Claude Code, Codex | Task execution, tools and workspaces |
-| Integration gateway | Project-owned adapters, if needed | Routing, task correlation, state and cost reconciliation |
-| Infrastructure | To be decided | Isolation, secrets, model access, logs |
+| Workforce control plane | Paperclip | Organization, goals, employees, delegation, approvals and reported budgets |
+| Baseline agent execution | Paperclip's Codex adapter | Scoped tasks, disposable checkout, reviewable patch and test results |
+| Workflow integration candidate | Archon | A repeatable SOP with explicit steps, outputs and a gate |
+| Runtime integration candidate | OpenHands SDK and agent server | Isolated execution, workspace lifecycle and artifacts |
+| Integration boundary | Project-owned adapter, introduced with the first justified integration | Dispatch, run correlation, reconciliation, cancellation and evidence |
 
-These are candidate components, not a verified integration. The project starts with Paperclip; Archon and OpenHands are optional extensions subject to evidence and license review.
+Paperclip is the v0.1 baseline. Archon and OpenHands each have an independent comparison against direct Paperclip execution. Each integration needs a measured benefit and must pass its acceptance criteria before adoption.
 
 ## Initial objective
 
-Run a small AI software team that can take one human-approved goal, delegate bounded tasks, deliver a reviewable artifact, and report status, evidence and cost. No production deployment or privileged operations in the initial experiment.
+Run a small AI software team that takes one human-approved goal, delegates bounded tasks, delivers a reviewable artifact and reports status, evidence and cost. The owner controls authorization and final acceptance. The [experiment protocol](docs/roadmap.md#phase-1--first-ai-employee-team-issue-2) specifies the task, baseline, evidence and pass criteria.
 
 ## Documentation
 
 - [Product vision](docs/vision.md)
-- [Proposed architecture](docs/architecture.md)
+- [Architecture and integration contracts](docs/architecture.md)
 - [MVP roadmap and acceptance criteria](docs/roadmap.md)
-- [Upstream research and integration hypotheses](docs/research.md)
+- [Pinned upstream findings and deployment validation](docs/research.md)
 - [Architecture decisions](docs/adr/0001-modular-integration.md)
 - [Agent collaboration instructions](AGENTS.md)
 
@@ -45,6 +45,17 @@ Run a small AI software team that can take one human-approved goal, delegate bou
 - Treat integration claims as hypotheses until tested.
 - Never commit secrets, real enterprise data or credentials.
 - GitHub documents and issues are the project record.
+
+## Initial issues
+
+| Issue | Outcome | Dependency |
+|---|---|---|
+| [#1 Paperclip research](https://github.com/AppleEggX/AI-Workforce-OS/issues/1) | Reproducible baseline setup and verified upstream limits | First |
+| [#2 First AI employee team](https://github.com/AppleEggX/AI-Workforce-OS/issues/2) | Two measured runs that produce a reviewable deliverable | #1 |
+| [#3 Paperclip → Archon](https://github.com/AppleEggX/AI-Workforce-OS/issues/3) | Decision on whether a measured SOP gap warrants an integration | #2 |
+| [#4 Paperclip → OpenHands](https://github.com/AppleEggX/AI-Workforce-OS/issues/4) | Decision on whether runtime isolation and lifecycle warrant an integration | #2 |
+
+The roadmap defines the gates and the issues hold execution evidence. The project uses the v0.1 design to run these experiments and records each adoption decision after its gate.
 
 ## License
 
