@@ -29,6 +29,7 @@ AI Workforce OS 帮助团队把目标交给可持续承担岗位职责的 AI 智
 - [架构与接入约定](docs/architecture.md)
 - [MVP 路线图与验收标准](docs/roadmap.md)
 - [上游版本、部署与试验结果](docs/research.md)
+- [本地模型复跑与 Paperclip 审核试验](experiments/local-model-replay/README.md)
 - [架构决策](docs/adr/0001-modular-integration.md)
 - [协作规范](AGENTS.md)
 
@@ -74,6 +75,7 @@ Integration decisions follow observed workflow and execution needs. [Validation 
 - [Architecture and integration contracts](docs/architecture.md)
 - [MVP roadmap and acceptance criteria](docs/roadmap.md)
 - [Pinned upstream versions, deployment, and trial findings](docs/research.md)
+- [Local model replay and Paperclip review pilot](experiments/local-model-replay/README.md)
 - [Architecture decisions](docs/adr/0001-modular-integration.md)
 - [Collaboration instructions](AGENTS.md)
 
