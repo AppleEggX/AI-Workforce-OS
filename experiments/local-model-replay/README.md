@@ -40,3 +40,17 @@ Assign the issue to the agent. The assignment creates a heartbeat run and suppli
 After the independent verifier passes, the worker prepares `candidate.patch`, checks the candidate and test log hashes, and requests a pending board approval tied to the task, run and patch digest. The issue moves to `in_review`. When generation or verification fails, the worker reports the failure, returns a nonzero exit and leaves disposition to Paperclip's run handling. The owner checks the heartbeat status, patch hash and verifier evidence before resolving any approval.
 
 See the [measured assignment trial](../../docs/research.md#paperclip-assignment-and-review-pilot) for evidence and limits.
+
+## Cloud-tag regression test
+
+Run the focused test from the repository root with Python 3.11 or later. It uses mocked Docker and Ollama calls and needs no running services.
+
+```bash
+python -m unittest discover -v -s experiments/local-model-replay/tests -p test_replay_model_guard.py
+```
+
+The test selects a synthetic installed tag ending in `:cloud`. It checks exit code 2, the CLI diagnostic, the two metadata calls and the absence of a generation attempt.
+
+To check that the test detects removal of the guard, use a disposable checkout of the same revision. In that checkout, remove only ` or args.model.endswith(":cloud")` from `experiments/local-model-replay/replay.py` and repeat the command. Expect one failure with `AssertionError: forbidden inference reached`. The rest of the model validation stays in place, and the mutation is confined to the disposable checkout.
+
+See the [first repository task](../../docs/research.md#first-repository-task) for the Paperclip run, review evidence and scope.

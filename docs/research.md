@@ -106,3 +106,25 @@ On 2026-11-29, a disposable Windows loopback instance of Paperclip `2026.1117.0`
 - The first Windows run did produce a pending approval after successful verification, but its heartbeat ended `interrupted`. WSL wrote stderr with NUL bytes during the verifier preflight. The Paperclip log showed PostgreSQL error `22021` during persistence. Capturing and cleaning the diagnostic stream before writing it fixed that failure in the rerun.
 
 The measured path ends at the owner's pending approval. A real repository task should use its own pinned base and independent tests, and the owner should review the corresponding run and exact patch digest.
+
+## First repository task
+
+The 2026-11-30 trial assigned [Issue #5](https://github.com/AppleEggX/AI-Workforce-OS/issues/5) through Paperclip `2026.1117.0` on Windows loopback. A process agent used a disposable checkout with no remotes at `5ab52c4e79f9f18782321c35f57ea9e1cfc7f6e8`, with local `qwen3.5:4b` on Ollama `0.40.19` and no billable adapter. The model digest matched the local model follow-up above.
+
+| Run | Result |
+|---|---|
+| `53e01178-305c-4002-8f7c-660d3eeebe8e` | Both full-source responses hit the 1,500-token output limit. No patch passed. |
+| `023e26a1-1f12-411c-95b4-7cd287dda0c0` | A shorter prompt returned complete files. The verifier rejected the first for a missing fixture directory and the revision for an undefined module reference. |
+| `e282b6de-111c-4ec3-8b06-f73c1586697c` | The operator supplied the fixture and mocks. Both generated assertion blocks incorrectly treated `assert_not_called()` as returning a truth value. |
+| `f43b1fd7-3a6b-4598-bce2-01af900fca61` | The operator explicitly identified that mock error in the instruction. The model completed the assertion block, and the worker submitted the combined file for review. |
+
+The final run took 15.27 seconds from setup to observed handoff, excluding the earlier runs, prompt adjustments and independent review. Paperclip recorded `succeeded`, set the issue to `in_review`, and linked pending approval `dda4a1f0-1c88-40d6-a47c-964bd493badc`. The operator separately applied the exact patch to a clean checkout at the stated base and repeated both checks in the pinned network-disabled verifier. The verifier mounted only the script and test read-only, with temporary scratch space inside the container.
+
+| Verification | Outcome | Independent log SHA-256 |
+|---|---|---|
+| Existing guard | One test passed, exit `0`. | `3096dba69e3b94999387047ad156cded08107310fe94d7d0c327845a836150a3` |
+| Only the suffix condition removed in a disposable copy | One test failed at the mocked inference boundary, exit `1`. | `a523f8c4df14fec847d503209f653106733756c0a49868731effa811f069a1be` |
+
+The submitted patch SHA-256 was `78afb9c684818696798feb324e7bac7b5eb4a6655d260fbf25fb77edcd0dd09f`. The test file SHA-256 was `38bcc8d82af02f3602f3a04b0663bb0d74e3d7d368cc205132e10a4edf913c4a`. Both correspond to the sole file added in `df65930782fc7060bba64f2a65ccede33dce2fb9`. Reproduce the checks using the [focused test instructions](../experiments/local-model-replay/README.md#cloud-tag-regression-test).
+
+This demonstrates an operator-assisted handoff for one repository change. The first three runs did not produce an acceptable submission, and the final run depended on an operator-supplied fixture and targeted feedback. The trial leaves acceptance with the owner and provides no time-savings estimate. After recording the pending approval, the operator stopped the trial instance and confirmed that its API and database listeners had closed.
