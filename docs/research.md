@@ -80,3 +80,51 @@ The following results cover isolated local trials on 2026-11-29. The fixture use
 | OpenHands | Two network-disabled containers, with no host mounts or published ports, rejected missing and invalid keys and returned distinct workspace artifacts with valid keys. Each could read its own synthetic file outside its task checkout. Both containers were removed after testing. | Defer OpenHands. Checkout containment is an adoption gate. Verify a restrictive filesystem and artifact boundary before a model-backed comparison. |
 
 The two team trials each took `813 s` from the first recorded heartbeat to the synthetic operator decision, including diagnostics, adapter fixes and review. External model charges were USD `0` on local Ollama. This figure excludes local compute and operator effort. The tests used Paperclip's process adapter with a fixed local model, not a production inference credential. Full evidence and experiment limits are recorded in [Paperclip POC #2](https://github.com/AppleEggX/AI-Workforce-OS/issues/2), [Archon #3](https://github.com/AppleEggX/AI-Workforce-OS/issues/3) and [OpenHands #4](https://github.com/AppleEggX/AI-Workforce-OS/issues/4).
+
+
+## Local model follow-up
+
+Replayed the [Issue #2 fixture](../experiments/local-model-replay/README.md) on 2026-11-29 using local `qwen3.5:4b` on Ollama `0.40.19`. Model SHA-256 was `d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04`. The runner captured each source artifact and tested it against the original 17 cases in a network-disabled container.
+
+| Condition | Passed | Observation |
+|---|---:|---|
+| Historical direct `qwen3:8b` | 0/1 | Accepted `[true]`. The earlier run used a different Ollama version. |
+| `qwen3.5:4b`, first response | 0/3 | All three seeds produced identical source and failed on `[true]`. |
+| `qwen3.5:4b`, one verifier-guided retry | 3/3 | All three revisions explicitly reject `bool`. The retry received the previous source and failing case name. |
+
+The paired runs used seeds 81, 82 and 83 at temperature zero with thinking disabled. Each took 7.48–7.54 seconds of Ollama time while warm, excluding verifier time. The initial source hash was `437b009ca35cb35c1840809c2564fd22c716af99694f24d2469565fd3868e075`. The revised source hash was `56fe3872e81c23efd7eaf657aa7d67db7f4d09ee74e11bc45d1a4207c56c9235`.
+
+This is one synthetic direct-execution fixture with identical outputs across seeds. It supports testing a single verifier-guided retry in the Paperclip workflow before owner review. The team, authorization and cancellation evidence remains under [Issue #2](https://github.com/AppleEggX/AI-Workforce-OS/issues/2).
+
+## Paperclip assignment and review pilot
+
+On 2026-11-29, a disposable Windows loopback instance of Paperclip `2026.1117.0` assigned the synthetic [Issue #2](https://github.com/AppleEggX/AI-Workforce-OS/issues/2) exercise to the [process worker](../experiments/local-model-replay/README.md#paperclip-assignment-pilot). The worker called local `qwen3.5:4b` through Ollama and verified candidates in the offline Linux container.
+
+- Assignment run `28ffca79-3f65-426b-9ca4-b7955e63db4a` rejected the first output on `[true]` and passed all 17 cases after one repair. Paperclip recorded the run as `succeeded` and the issue as `in_review` after 16.83 seconds.
+- Approval `b8eaa763-7a60-4a77-8df4-4b2abfe5a2db` remained `pending`. Its payload linked the assignment run, task, test log and patch SHA-256 `fbf7bda9fec9e0d92f077546de83db4abee09a13c957bd7c9c1ca94e13312296`. The operator independently applied the patch to an empty checkout and verified the candidate SHA-256.
+- The unavailable-verifier trial used a nonexistent WSL distribution. Paperclip recorded run `76bda612-3705-483e-a94c-0c379a074374` as `failed` and its issue as `blocked`, with a failure comment and zero pending approvals for that trial.
+- The first Windows run did produce a pending approval after successful verification, but its heartbeat ended `interrupted`. WSL wrote stderr with NUL bytes during the verifier preflight. The Paperclip log showed PostgreSQL error `22021` during persistence. Capturing and cleaning the diagnostic stream before writing it fixed that failure in the rerun.
+
+The measured path ends at the owner's pending approval. A real repository task should use its own pinned base and independent tests, and the owner should review the corresponding run and exact patch digest.
+
+## First repository task
+
+The 2026-11-30 trial assigned [Issue #5](https://github.com/AppleEggX/AI-Workforce-OS/issues/5) through Paperclip `2026.1117.0` on Windows loopback. A process agent used a disposable checkout with no remotes at `5ab52c4e79f9f18782321c35f57ea9e1cfc7f6e8`, with local `qwen3.5:4b` on Ollama `0.40.19` and no billable adapter. The model digest matched the local model follow-up above.
+
+| Run | Result |
+|---|---|
+| `53e01178-305c-4002-8f7c-660d3eeebe8e` | Both full-source responses hit the 1,500-token output limit. No patch passed. |
+| `023e26a1-1f12-411c-95b4-7cd287dda0c0` | A shorter prompt returned complete files. The verifier rejected the first for a missing fixture directory and the revision for an undefined module reference. |
+| `e282b6de-111c-4ec3-8b06-f73c1586697c` | The operator supplied the fixture and mocks. Both generated assertion blocks incorrectly treated `assert_not_called()` as returning a truth value. |
+| `f43b1fd7-3a6b-4598-bce2-01af900fca61` | The operator explicitly identified that mock error in the instruction. The model completed the assertion block, and the worker submitted the combined file for review. |
+
+The final run took 15.27 seconds from setup to observed handoff, excluding the earlier runs, prompt adjustments and independent review. Paperclip recorded `succeeded`, set the issue to `in_review`, and linked pending approval `dda4a1f0-1c88-40d6-a47c-964bd493badc`. The operator separately applied the exact patch to a clean checkout at the stated base and repeated both checks in the pinned network-disabled verifier. The verifier mounted only the script and test read-only, with temporary scratch space inside the container.
+
+| Verification | Outcome | Independent log SHA-256 |
+|---|---|---|
+| Existing guard | One test passed, exit `0`. | `3096dba69e3b94999387047ad156cded08107310fe94d7d0c327845a836150a3` |
+| Only the suffix condition removed in a disposable copy | One test failed at the mocked inference boundary, exit `1`. | `a523f8c4df14fec847d503209f653106733756c0a49868731effa811f069a1be` |
+
+The submitted patch SHA-256 was `78afb9c684818696798feb324e7bac7b5eb4a6655d260fbf25fb77edcd0dd09f`. The test file SHA-256 was `38bcc8d82af02f3602f3a04b0663bb0d74e3d7d368cc205132e10a4edf913c4a`. Both correspond to the sole file added in `df65930782fc7060bba64f2a65ccede33dce2fb9`. Reproduce the checks using the [focused test instructions](../experiments/local-model-replay/README.md#cloud-tag-regression-test).
+
+This demonstrates an operator-assisted handoff for one repository change. The first three runs did not produce an acceptable submission, and the final run depended on an operator-supplied fixture and targeted feedback. The trial leaves acceptance with the owner and provides no time-savings estimate. After recording the pending approval, the operator stopped the trial instance and confirmed that its API and database listeners had closed.
